@@ -1,0 +1,182 @@
+- name: Create file to disable cramfs
+  copy:
+    dest: /etc/modprobe.d/cis_cramfs.conf
+    content: |
+      install cramfs /bin/false
+      blacklist cramfs
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Update initramfs
+- name: Check if cramfs is loaded
+  shell: lsmod | grep -q cramfs && echo "loaded" || echo "not_loaded"
+  register: cramfs_status
+  changed_when: false
+- name: Unload cramfs if loaded
+  modprobe:
+    name: cramfs
+    state: absent
+  when: cramfs_status.stdout == "loaded"
+- name: Create file to disable freevxfs
+  copy:
+    dest: /etc/modprobe.d/cis_freevxfs.conf
+    content: |
+      install freevxfs /bin/false
+      blacklist freevxfs
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Update initramfs
+- name: Check if freevxfs is loaded
+  shell: lsmod | grep -q freevxfs && echo "loaded" || echo "not_loaded"
+  register: freevxfs_status
+  changed_when: false
+- name: Unload freevxfs if loaded
+  modprobe:
+    name: freevxfs
+    state: absent
+  when: freevxfs_status.stdout == "loaded"
+- name: Create file to disable hfs
+  copy:
+    dest: /etc/modprobe.d/cis_hfs.conf
+    content: |
+      install hfs /bin/false
+      blacklist hfs
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Update initramfs
+- name: Check if hfs is loaded
+  shell: lsmod | grep -q hfs && echo "loaded" || echo "not_loaded"
+  register: hfs_status
+  changed_when: false
+- name: Unload hfs if loaded
+  modprobe:
+    name: hfs
+    state: absent
+  when: hfs_status.stdout == "loaded"
+- name: Create file to disable hfsplus
+  copy:
+    dest: /etc/modprobe.d/cis_hfsplus.conf
+    content: |
+      install hfsplus /bin/false
+      blacklist hfsplus
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Update initramfs
+- name: Check if hfsplus is loaded
+  shell: lsmod | grep -q hfsplus && echo "loaded" || echo "not_loaded"
+  register: hfsplus_status
+  changed_when: false
+- name: Unload hfsplus if loaded
+  modprobe:
+    name: hfsplus
+    state: absent
+  when: hfsplus_status.stdout == "loaded"
+- name: Create file to disable squashfs
+  copy:
+    dest: /etc/modprobe.d/cis_squashfs.conf
+    content: |
+      install squashfs /bin/false
+      blacklist squashfs
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Update initramfs
+- name: Check if squashfs is loaded
+  shell: lsmod | grep -q squashfs && echo "loaded" || echo "not_loaded"
+  register: squashfs_status
+  changed_when: false
+- name: Unload squashfs if loaded
+  modprobe:
+    name: squashfs
+    state: absent
+  when: squashfs_status.stdout == "loaded"
+- name: Create file to disable udf
+  copy:
+    dest: /etc/modprobe.d/cis_udf.conf
+    content: |
+      install udf /bin/false
+      blacklist udf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Update initramfs
+- name: Check if udf is loaded
+  shell: lsmod | grep -q udf && echo "loaded" || echo "not_loaded"
+  register: udf_status
+  changed_when: false
+- name: Unload udf if loaded
+  modprobe:
+    name: udf
+    state: absent
+  when: udf_status.stdout == "loaded"  
+- name: Create file to disable usb-storage
+  copy:
+    dest: /etc/modprobe.d/cis_usb-storage.conf
+    content: |
+      install usb-storage /bin/false
+      blacklist usb-storage
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Update initramfs
+- name: Check if usb-storage is loaded
+  shell: lsmod | grep -q usb_storage && echo "loaded" || echo "not_loaded"
+  register: usb_storage_status
+  changed_when: false
+
+- name: Unload usb-storage if loaded
+  modprobe:
+    name: usb_storage
+    state: absent
+  when: usb_storage_status.stdout == "loaded"
+- name: Ensure /tmp is a separate partition
+  mount:
+    path: /tmp
+    src: tmpfs
+    fstype: tmpfs
+    state: mounted
+
+- name: Ensure nodev,nosuid,noexec options set on /tmp partition
+  mount:
+    path: /tmp
+    src: tmpfs
+    fstype: tmpfs
+    opts: defaults,nodev,nosuid,noexec
+    state: mounted
+- name: Ensure /dev/shm is a separate partition
+  mount:
+    path: /dev/shm
+    src: tmpfs
+    fstype: tmpfs
+    state: mounted
+- name: Ensure nodev option set on /dev/shm partition
+  mount:
+    path: /dev/shm
+    src: tmpfs
+    fstype: tmpfs
+    opts: defaults,nodev
+    state: mounted    
+- name: Ensure separate partition exists for /home
+  mount:
+    path: /home
+    src: /dev/disk/by-partlabel/home
+    fstype: ext4
+    state: mounted    
+- name: Ensure separate partition exists for /var
+  mount:
+    path: /var
+    src: /dev/disk/by-partlabel/var
+    fstype: ext4
+    state: mounted    
+- name: Ensure separate partition exists for /var/log
+  mount:
+    path: /var/log
+    src: /dev/disk/by-partlabel/var-log
+    fstype: ext4
+    state: mounted 
+
+
+

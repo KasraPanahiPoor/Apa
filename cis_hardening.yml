@@ -1,0 +1,11 @@
+---
+- name: Apply CIS hardening standards
+  hosts: localhost
+  become: yes
+  tasks:
+    - name: Include filesystem hardening tasks
+      include_tasks: tasks/filesystem.yml
+
+  handlers:
+    - name: Update initramfs
+      command: update-initramfs -u
